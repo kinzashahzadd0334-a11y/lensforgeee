@@ -1,0 +1,199 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --font-serif: "Fraunces", Georgia, serif;
+
+    --surface-canvas: #f8fafc;
+    --surface-sidebar: #ffffff;
+    --surface-card: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --border-subtle: rgba(15, 23, 42, 0.1);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+  }
+
+  .dark {
+    --surface-canvas: #080a12;
+    --surface-sidebar: #0b0e18;
+    --surface-card: #0e1322;
+    --surface-subtle: #13192b;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html:not(.dark) {
+    color-scheme: light;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Options as Side Drawer (Morphing Chevron, Edge Mask & Proximity Transitions)
+   ========================================================================== */
+.drawer-verb-prefix {
+  display: inline-block;
+  translate: 0.25ch 0;
+  transition: opacity 0.22s ease-out, translate 0.22s ease-out;
+}
+
+.drawer-verb-trigger:is(:hover, :focus-visible) .drawer-verb-prefix,
+.drawer-options-shell[data-open='true'] .drawer-verb-prefix {
+  translate: 0 0;
+}
+
+.drawer-options-shell[data-open='true'] .drawer-verb-prefix {
+  opacity: 0.55;
+}
+
+.drawer-morph-chevron {
+  opacity: 0.6;
+  transition: opacity 0.2s ease-out;
+}
+
+.drawer-verb-trigger:is(:hover, :focus-visible) .drawer-morph-chevron,
+.drawer-options-shell[data-open='true'] .drawer-morph-chevron {
+  opacity: 1;
+}
+
+.drawer-morph-chevron path {
+  transition-property: translate, rotate, d;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+
+.drawer-morph-chevron .chevron-top--left {
+  transform-origin: 0 0;
+}
+
+.drawer-morph-chevron .chevron-bottom--right {
+  transform-origin: 0 100%;
+}
+
+.drawer-options-shell[data-open='true'] .drawer-morph-chevron .chevron-top {
+  d: path('M4 12L12 4');
+}
+
+.drawer-options-shell[data-open='true'] .drawer-morph-chevron .chevron-top--left {
+  d: path('M21.8984 13.8984L11.9989 3.99894');
+  rotate: -45deg;
+  translate: -8px 8px;
+}
+
+.drawer-options-shell[data-open='true'] .drawer-morph-chevron .chevron-bottom {
+  d: path('M4 12L12 20');
+}
+
+.drawer-options-shell[data-open='true'] .drawer-morph-chevron .chevron-bottom--right {
+  rotate: 45deg;
+  translate: -8px -8px;
+  d: path('M21.8984 10L11.9989 19.8995');
+}
+
+.drawer-options-scroller {
+  scroll-snap-type: y proximity;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 1.25rem calc(100% - 1.25rem),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 1.25rem calc(100% - 1.25rem),
+    transparent
+  );
+}
+
+.drawer-options-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.drawer-option-item {
+  scroll-snap-align: center;
+  min-height: 44px;
+  opacity: calc(1 - var(--proximity, 0) * 0.12);
+  transition-property: opacity, background-color, color, transform;
+  transition-duration: 0.2s;
+  transition-delay: calc(var(--proximity, 0) * 0.03s);
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawer-option-item[data-active='true'],
+.drawer-option-item:hover,
+.drawer-option-item:focus-visible {
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.drawer-options-shell[data-open='false'] .drawer-option-item {
+  --delay: calc(sin(((3 - var(--proximity, 0)) / 3) * 45deg) * 0.35s);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.18s var(--delay) ease-out, transform 0.2s var(--delay) ease-out;
+}
+
+
+
